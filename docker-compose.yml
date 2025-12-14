@@ -1,35 +1,30 @@
 version: '3.8'
 
 services:
-  # سرویس ۱: API (Producer)
+  # API service - handles uploads and status
   api:
-    build: . # ساخت از روی Dockerfile در همین پوشه
-    command: python api.py # اجرای Sanic Server
-    ports:
-      - "8000:8000" # مپ کردن پورت هاست به پورت کانتینر
-    volumes:
-      # Volume Mapping: به اشتراک‌گذاری پوشه آپلود بین هاست و کانتینرها
-      - ./uploads:/app/uploads 
-    environment:
-      # اتصال به سرویس Redis با نام سرویس (اصل Config as Code)
-      - REDIS_HOST=redis_broker 
-    depends_on:
-      - redis_broker # مطمئن می‌شویم که Redis اول اجرا شود
-
-  # سرویس ۲: Worker (Consumer)
-  worker:
     build: .
-    command: python worker.py # اجرای برنامه Worker
-    # می‌توانیم تعداد ورکرها را اینجا تعیین کنیم (Scalability)
-    # اگر ترافیک زیاد شد، کافیست تعداد این سرویس را زیاد کنیم.
+    command: python api.py
+    ports:
+      - "8000:8000"
     volumes:
-      - ./uploads:/app/uploads # ورکر هم باید به فایل‌ها دسترسی داشته باشد
+      - ./uploads:/app/uploads
     environment:
       - REDIS_HOST=redis_broker
     depends_on:
       - redis_broker
 
-  # سرویس ۳: Redis Broker (صف پیام)
+  # Worker service - processes images
+  worker:
+    build: .
+    command: python worker.py
+    volumes:
+      - ./uploads:/app/uploads
+    environment:
+      - REDIS_HOST=redis_broker
+    depends_on:
+      - redis_broker
+
+  # Redis for job queue
   redis_broker:
-    image: redis:alpine # استفاده از ایمیج آماده و سبک Redis
-    # نیازی به مپ کردن پورت نیست مگر اینکه بخواهیم از بیرون به آن دسترسی داشته باشیم
+    image: redis:alpine

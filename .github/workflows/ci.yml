@@ -1,44 +1,38 @@
 name: Python Code Quality (CI)
 
-# ۱. تعریف Trigger: چه زمانی این Pipeline اجرا شود؟
+# Run on pushes and PRs to main
 on:
   push:
-    branches: [ main ] # با هر پوش (Push) روی شاخه اصلی
+    branches: [ main ]
   pull_request:
-    branches: [ main ] # با هر Pull Request به شاخه اصلی
+    branches: [ main ]
 
-# ۲. تعریف Job (وظایف)
 jobs:
   lint:
-    runs-on: ubuntu-latest # اجرا روی یک سرور مجازی اوبونتو
+    runs-on: ubuntu-latest
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v3 # دریافت کدها از گیت‌هاب
+      uses: actions/checkout@v3
 
-    - name: Set up Python 3.9
+    - name: Set up Python 3.12
       uses: actions/setup-python@v3
       with:
-        python-version: '3.9' # استفاده از نسخه پایتون مطابق با کانتینرها
+        python-version: '3.12'
 
-    - name: Install dependencies and tools
+    - name: Install dependencies
       run: |
-        # نصب نیازمندی‌های پروژه و ابزار Flake8
         pip install -r requirements.txt
         pip install flake8
-        
-    - name: Run Flake8 (Linting)
+
+    - name: Run Flake8
       run: |
-        # اجرای Flake8 روی دو فایل اصلی
-        echo "Running Flake8 on code for style and syntax checks..."
-        # این دستور در صورت پیدا کردن خطا، فرآیند را FAIL می‌کند
+        echo "Running Flake8 for style checks..."
         flake8 api.py worker.py --count --max-complexity=10 --max-line-length=100 --statistics
-        
-    - name: Ensure Dockerfile is present
+
+    - name: Check Dockerfile exists
       run: |
-        # یک چک ساده برای اطمینان از وجود فایل‌های IaC
         if [ ! -f "Dockerfile" ]; then
           echo "Dockerfile is missing!"
           exit 1
         fi
-        
